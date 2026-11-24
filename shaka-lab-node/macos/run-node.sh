@@ -16,10 +16,10 @@
 # Runs NVM's default Node.js with the given arguments.
 #
 # NVM has no fixed path to the default Node.js, since the path includes the
-# version.  This gives the local-network proxy's LaunchDaemon (as root) and
-# launch.sh (as the GUI user) a path that doesn't change when Node.js updates.
+# version.  This gives the local-network proxy's LaunchDaemon a path that
+# doesn't change when Node.js updates.
 #
-# This never installs or updates anything.  start-nodes.sh does that.
+# This never installs or updates anything.  launch.sh does that.
 
 # The location of our hermetic NVM installation.  Tests can override it.
 export NVM_DIR="${NVM_DIR:-/opt/shaka-lab-node/nvm}"

@@ -32,10 +32,11 @@ cd /
 
 /opt/shaka-lab-node/stop-services.sh
 
-# Restart the loopback proxy too.  Otherwise, after the services update
-# Node.js, it keeps running the old version until the computer restarts.  This
-# also loads any changes install.sh made to its plist.  Tolerate it not being
-# loaded.
+# Restart the loopback proxy too, to load any changes install.sh made to its
+# plist.  Tolerate it not being loaded.  This doesn't move the proxy to a new
+# Node.js: the app updates Node.js after this, when it starts.  The proxy
+# handles that itself, by exiting when its Node.js is deleted, so launchd
+# restarts it on the new one.
 PROXY_PLIST="/Library/LaunchDaemons/io.github.shaka-project.shaka-lab-node.local-network-proxy.plist"
 launchctl bootout system "$PROXY_PLIST" 2>/dev/null || true
 launchctl bootstrap system "$PROXY_PLIST"

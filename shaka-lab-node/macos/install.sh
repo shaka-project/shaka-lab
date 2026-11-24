@@ -32,7 +32,7 @@ destination="/opt/shaka-lab-node"
 work="$destination/work"
 
 # Our hermetic NVM installation.  The services install and update NVM and
-# Node.js here on every start (see start-nodes.sh), so the GUI user owns it.
+# Node.js here on every start (see launch.sh), so the GUI user owns it.
 nvm_dir="$destination/nvm"
 
 # Get the user currently logged in on the GUI.
@@ -115,6 +115,10 @@ cp -R "$source_root/shaka-lab-node/macos/shaka-lab-node.app" /Applications/
 # Driver updates now happen on node startup (including the daily restart),
 # so the app is no longer used.  This cleans it up on upgrade.
 rm -rf /Applications/shaka-lab-node-update-drivers.app
+
+# Remove the obsolete start-nodes.sh that older versions installed.  launch.sh
+# now sets up Node.js and runs start-nodes.js itself.
+rm -f "$destination/start-nodes.sh"
 
 # Set shaka-lab-node to start on login.  This runs as the installing user, as
 # it did when the Cask ran it directly.
