@@ -30,6 +30,14 @@ hub: http://127.0.0.1:4444/
 # "HH:MM" format.
 #daily_restart: "03:00"
 
+# Optional: Android devices to connect to over the network with adb, as
+# hostnames or "hostname:port" (default port 5555).  The node connects to these
+# on startup, before updating WebDrivers, and reconnects them if they drop.
+# NOTE: Requires adb: sudo apt install adb
+# NOTE: Only one Android device per node host is supported for now.
+#adb-connect:
+#  - shaka-test-android
+
 # The Selenium nodes to create.  Customize this to your lab devices.
 # Any regular browser you enable will have to be installed separately.
 nodes:
@@ -46,7 +54,8 @@ nodes:
   #- template: safari-tp
 
   # NOTE: Android requires adb: sudo apt install adb
-  # NOTE: Also requires device with debugging permission connected via USB.
+  # NOTE: Also requires device with debugging permission connected via USB, or
+  # over the network with "adb-connect" above.
   #- template: chrome-android
 
   #- template: chromecast

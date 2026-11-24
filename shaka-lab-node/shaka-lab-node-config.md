@@ -70,6 +70,30 @@ versions installed.  Without `daily_restart`, WebDrivers refresh only when the
 service is (re)started.
 
 
+## Android Devices over adb
+
+Android devices can be connected over the network with adb instead of USB.
+List them under `adb-connect`, as hostnames or `hostname:port` (the default
+port is 5555):
+
+```yaml
+# Optional: Android devices to connect to over the network with adb.
+adb-connect:
+  - shaka-test-android
+```
+
+On startup, the node connects to these devices before updating WebDrivers, so
+that the driver for Chrome on Android matches the version of Chrome on the
+device.  A device that is not online within a few seconds does not hold up
+startup.  After that, the node checks on the devices every minute, and
+reconnects any that dropped.
+
+Only one Android device per node host is supported for now.  The device must
+already have network debugging enabled.  The first time the node connects, the
+device asks whether to allow debugging, and someone must accept that prompt on
+the device.  To serve the device to the grid, also add a `chrome-android` node.
+
+
 ## Template Instantiation
 
 The details of Selenium configuration are kept in templates (see

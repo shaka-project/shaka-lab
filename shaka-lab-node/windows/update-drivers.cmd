@@ -14,9 +14,25 @@
 
 :: Update all WebDrivers.  Runs on every node startup, which covers package
 :: installation and the daily restart.
+::
+:: Takes an optional argument to run only one phase:
+::   modules: update the node modules (npm update)
+::   drivers: update the WebDrivers (webdriver-installer)
+:: With no argument, both phases run.  start-nodes.js runs them separately, so
+:: that it can connect to Android devices over adb in between.
 
 :: Dont print every command.
 @echo off
+
+set PHASE=%~1
+if "%PHASE%"=="" set PHASE=all
+if "%PHASE%"=="all" goto modules
+if "%PHASE%"=="modules" goto modules
+if "%PHASE%"=="drivers" goto drivers
+echo Usage: %~nx0 [modules^|drivers] 1>&2
+exit /b 1
+
+:modules
 
 :: Change to the script folder.
 cd /D "%~dp0"
@@ -32,6 +48,14 @@ if %errorlevel% neq 0 exit /b %errorlevel%
 
 :: Update all modules to the latest version allowed by package.json.
 call npm update
+if %errorlevel% neq 0 exit /b %errorlevel%
+
+if "%PHASE%"=="modules" exit /b 0
+
+:drivers
+
+:: Go to the working directory.
+cd /D "C:\ProgramData\shaka-lab-node"
 if %errorlevel% neq 0 exit /b %errorlevel%
 
 :: Sometimes, msedgedriver hangs and the old version must be killed to update it.
