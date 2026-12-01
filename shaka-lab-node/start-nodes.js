@@ -573,6 +573,16 @@ function runAdb(args) {
     const child = child_process.spawn(`adb${exe}`, args, {
       cwd: workingDirectory,
       stdio: ['ignore', 'pipe', 'pipe'],
+      env: Object.assign({}, process.env, {
+        // If this command starts the adb server, stop the server from
+        // connecting devices it discovers over mDNS on its own.  A device
+        // paired for wireless debugging would otherwise show up a second time
+        // under another serial, and with more than one device, every adb
+        // command without "-s" fails, including the one webdriver-installer
+        // uses to find the version of Chrome.  "0" disables this entirely.
+        // An operator can still override this in the service's environment.
+        ADB_MDNS_AUTO_CONNECT: process.env.ADB_MDNS_AUTO_CONNECT || '0',
+      }),
     });
 
     let output = '';
