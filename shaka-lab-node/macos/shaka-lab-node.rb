@@ -39,7 +39,7 @@ cask "shaka-lab-node" do
 
   # We don't depend on Homebrew's node.  On Intel, Homebrew builds it from
   # source, which takes hours.  The services install Node.js themselves, from
-  # prebuilt binaries, through NVM.  See start-nodes.sh.
+  # prebuilt binaries, through NVM.  See launch.sh.
 
   # Tell homebrew that we won't "install" anything.  We do, just not using the
   # primitives for Casks, which are oriented around app bundles.

@@ -27,12 +27,31 @@
 // Only load modules built into Node.js.  The proxy keeps running after a
 // Node.js update deletes the version it started on, and built-in modules are
 // part of the node binary, which is already in memory.
+const fs = require('fs');
 const net = require('net');
 
 const HOST = '127.0.0.1';
 const PORT = parseInt(process.env.PROXY_PORT || '1080', 10);
 
+// How often to check whether our Node.js has been deleted.
+const NODE_CHECK_INTERVAL_MS = 60 * 1000;
+
 const log = (...args) => console.log(new Date().toISOString(), ...args);
+
+// Every time the shaka-lab-node service starts, including the daily restart,
+// it updates Node.js and uninstalls every other version, including the one
+// this proxy may be running.  The service runs as the GUI user, which can't
+// restart this root daemon.  So when our node binary is gone, exit, and
+// launchd's KeepAlive starts us again through run-node.sh, which runs the new
+// default.  The service makes the new version the default before it removes
+// the old one, so by the time we notice, run-node.sh finds the new version.
+setInterval(() => {
+  if (!fs.existsSync(process.execPath)) {
+    log(`${process.execPath} was deleted.`,
+        'Exiting, so launchd restarts the proxy on the current Node.js.');
+    process.exit(0);
+  }
+}, NODE_CHECK_INTERVAL_MS);
 
 const server = net.createServer((client) => {
   client.on('error', () => client.destroy());

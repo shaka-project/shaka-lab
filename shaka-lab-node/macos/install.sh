@@ -32,7 +32,7 @@ destination="/opt/shaka-lab-node"
 work="$destination/work"
 
 # Our hermetic NVM installation.  The services install and update NVM and
-# Node.js here on every start (see start-nodes.sh), so the GUI user owns it.
+# Node.js here on every start (see launch.sh), so the GUI user owns it.
 nvm_dir="$destination/nvm"
 
 # Get the user currently logged in on the GUI.

@@ -95,7 +95,10 @@ HTTPS and `wss`.
   LaunchDaemon that runs it. Install it in `/Library/LaunchDaemons` so it loads
   in the system domain as root, which is what grants the Local Network Privacy
   exemption. It runs node through `/opt/shaka-lab-node/run-node.sh`, which runs
-  NVM's default Node.js, so its path doesn't change when Node.js updates.
+  NVM's default Node.js, so its path doesn't change when Node.js updates. When
+  a service start (including the daily restart) updates Node.js and deletes the
+  version the proxy is running, the proxy exits within a minute, and the
+  LaunchDaemon's `KeepAlive` starts it again on the new version.
 
 ### Wiring the browser
 
