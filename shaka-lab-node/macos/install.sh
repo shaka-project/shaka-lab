@@ -116,10 +116,6 @@ cp -R "$source_root/shaka-lab-node/macos/shaka-lab-node.app" /Applications/
 # so the app is no longer used.  This cleans it up on upgrade.
 rm -rf /Applications/shaka-lab-node-update-drivers.app
 
-# Remove the obsolete start-nodes.sh that older versions installed.  launch.sh
-# now sets up Node.js and runs start-nodes.js itself.
-rm -f "$destination/start-nodes.sh"
-
 # Set shaka-lab-node to start on login.  This runs as the installing user, as
 # it did when the Cask ran it directly.
 sudo -u "$SUDO_USER" osascript -e \
