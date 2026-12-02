@@ -36,9 +36,18 @@ fi
 
 # Prompt for the user's password to enable autologin.  Homebrew doesn't give us
 # its terminal on stdin, so use /dev/tty directly.
+#
+# Homebrew's sudo starts this in the background of its own terminal.  From
+# there, "read -s" can't turn off echo, and reading gets this script stopped
+# for good.  Changing a terminal setting gets it stopped too, but then sudo
+# moves it to the foreground and continues it.  So first make a change that
+# changes nothing.  It fails with "Interrupted system call" when that happens,
+# so ignore its error.  Then prompt as usual.  Keep leading and trailing
+# spaces, which can be part of a password.
 echo "Enabling autologin..."
+stty "$(stty -g < /dev/tty)" < /dev/tty 2>/dev/null || true
 printf "Enter user password: " > /dev/tty
-read -rs password < /dev/tty
+IFS= read -rs password < /dev/tty
 printf "\n" > /dev/tty
 
 # Enable autologin, part 1: Write obfuscated password read by logind
