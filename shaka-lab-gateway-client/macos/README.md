@@ -56,6 +56,12 @@ Lab users can log in over SSH with their Active Directory password, or with a
 Kerberos ticket and no password at all.  This package turns on Kerberos
 (GSSAPI) logins in `/etc/ssh/sshd_config.d/200-shaka-lab-gateway-client.conf`.
 
+That file also turns off keyboard-interactive logins, so sshd asks for
+passwords with its plain "password" method instead.  On macOS, a
+keyboard-interactive login after a failed Kerberos attempt crashes sshd's PAM
+process, so the login fails even with the right password.  See the comments in
+that file.
+
 To log in with Kerberos, get a ticket, then ssh:
 
 ```sh
