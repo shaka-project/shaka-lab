@@ -8,13 +8,20 @@ default_shell="/bin/bash"
 default_group_id="2000"  # labusers
 minimum_user_id="3000"
 
+# Search every object with a uidNumber, not just members of labusers.  A
+# membership search misses accounts whose primary group is labusers (AD omits
+# primary-group members from the group's member list) and accounts outside
+# labusers.  If one of those held the highest ID, we would hand out a duplicate.
 ldap_user_records=$(ldbsearch -H /var/lib/samba/private/sam.ldb \
-  '(&(objectClass=user)(memberOf=cn=labusers,cn=Users,dc=lab,dc=shaka))')
+  '(uidNumber=*)' uidNumber)
 ldap_user_ids=$(
-  echo "$ldap_user_records" | grep uidNumber | sed -e 's/uidNumber: //')
+  echo "$ldap_user_records" | grep '^uidNumber: ' | sed -e 's/^uidNumber: //')
 ldap_max_user_id=$(echo "$ldap_user_ids" | sort -n | tail -1)
 
-if [ -z "$ldap_max_user_id" ]; then
+# Never go below the lab range, even if the only existing IDs are low ones
+# (such as service accounts).
+if [ -z "$ldap_max_user_id" ] || \
+   [ "$ldap_max_user_id" -lt "$minimum_user_id" ]; then
   user_id="$minimum_user_id"
 else
   user_id=$(( ldap_max_user_id + 1 ))
