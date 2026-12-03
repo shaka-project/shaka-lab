@@ -69,6 +69,11 @@ cask "shaka-lab-gateway-client" do
   #  - Local admin rights for lab admins.
   #  - The limit on DNS registration, so that macOS registers this machine's
   #    addresses on all interfaces again, as it does by default.
+  #
+  # Homebrew's sudo starts this in the background of its own terminal, where
+  # dsconfigad's password prompt echoes.  As in install.sh, first make a
+  # terminal change that changes nothing, which gets this moved to the
+  # foreground, and ignore the "Interrupted system call" it fails with.
   zap script: {
         executable: "/bin/bash",
         args:       [
@@ -81,6 +86,7 @@ cask "shaka-lab-gateway-client" do
           "fi; " \
           "/usr/sbin/dsconfigad -nogroups; " \
           "/usr/sbin/dsconfigad -restrictDDNS \"\"; " \
+          "/bin/stty \"$(/bin/stty -g < /dev/tty)\" < /dev/tty 2>/dev/null || true; " \
           "/usr/sbin/dsconfigad -remove -u Administrator; " \
           "fi",
         ],

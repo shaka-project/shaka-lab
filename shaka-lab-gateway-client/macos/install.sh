@@ -38,6 +38,13 @@ else
 
   echo "Joining Shaka Lab domain via Shaka Lab Gateway."
   echo "When prompted for \"Administrator's Password\", enter your Active Directory Administrator password."
+  # Homebrew's sudo starts this in the background of its own terminal, where
+  # dsconfigad's password prompt echoes.  Changing a terminal setting gets
+  # this script stopped, and then sudo moves it to the foreground and
+  # continues it.  So first make a change that changes nothing, ignoring the
+  # "Interrupted system call" it fails with when that happens.  Then dsconfigad
+  # prompts from the foreground, without echo.
+  stty "$(stty -g < /dev/tty)" < /dev/tty 2>/dev/null || true
   dsconfigad -domain lab.shaka -u Administrator
   echo "Successfully joined the Shaka Lab domain!"
 fi
