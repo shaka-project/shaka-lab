@@ -102,3 +102,15 @@ defaults write /Library/Preferences/com.apple.commerce.plist \
 # Allow the App Store to reboot the machine when required for updates
 defaults write /Library/Preferences/com.apple.commerce.plist \
     AutoUpdateRestartRequired -bool true
+
+# Don't reopen apps at login.  Otherwise, a browser that was running under
+# Selenium when the machine restarted comes back as an ordinary browser.  A
+# Safari opened that way blocks every Safari session in shaka-lab-node.  This
+# is a setting of the user installing this package, who becomes the autologin
+# user in postflight.sh.  Restarts that skip the logout dialog, such as those
+# for OS updates, reuse the choice last made there, which is stored for the
+# current host.  So write it there, and clear the list of apps already saved.
+sudo -u "$SUDO_USER" defaults -currentHost write com.apple.loginwindow \
+    TALLogoutSavesState -bool false
+sudo -u "$SUDO_USER" defaults -currentHost delete com.apple.loginwindow \
+    TALAppsToRelaunchAtLogin 2>/dev/null || true
