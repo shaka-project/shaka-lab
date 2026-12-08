@@ -128,4 +128,6 @@ Settings configured automatically by this package:
      typical GUI browsers).  This asks for the user's password on the first
      install only.  To store a new password, delete `/etc/kcpassword` and
      reinstall.
+   - Don't reopen apps at login for the current user.  A Safari reopened at
+     login, rather than launched by Selenium, blocks every Safari session.
  - Add the `shaka-lab-update-os` command to install all updates

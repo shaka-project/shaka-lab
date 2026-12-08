@@ -85,7 +85,8 @@ const ADB_STARTUP_WAIT_MS = 15 * 1000;
 const ADB_KEEPALIVE_INTERVAL_MS = 60 * 1000;
 
 // How often to look for safaridriver processes that Selenium has lost track of
-// on macOS.  See reapSupersededSafariDrivers().
+// on macOS, and for Safari instances that would block Safari sessions.  See
+// reapSupersededSafariDrivers() and killNonAutomationSafari().
 const SAFARIDRIVER_REAP_INTERVAL_MS = 60 * 1000;
 
 // Common, repeated options for child_process.spawn().
@@ -398,8 +399,13 @@ function killStaleSafariAutomation() {
     // The WebDriver servers.
     ['-u', uid, '-x', 'safaridriver'],
     // The Safari instances they launched.  The --automation flag distinguishes
-    // these from Safari instances a person opened.
-    ['-u', uid, '-f', 'Safari\\.app/Contents/MacOS/Safari --automation'],
+    // these from Safari instances a person opened.  It comes after other
+    // arguments, such as "-ApplePersistenceIgnoreStateQuietly YES".
+    ['-u', uid, '-f',
+      '/Safari\\.app/Contents/MacOS/Safari .*--automation( |$)'],
+    ['-u', uid, '-f',
+      '/Safari Technology Preview\\.app/Contents/MacOS/' +
+      'Safari Technology Preview .*--automation( |$)'],
   ];
 
   for (const pkillArgs of pkillArgsList) {
@@ -408,6 +414,59 @@ function killStaleSafariAutomation() {
     } catch (error) {
       // pkill exits non-zero when there are no matches, which execFileSync
       // throws on.  Nothing to clean up.
+    }
+  }
+}
+
+/**
+ * Kill any Safari that was not launched for automation.
+ *
+ * When a new session starts, safaridriver connects to a Safari that is already
+ * running, if there is one, rather than launching its own.  A Safari a person
+ * opened, or one macOS reopened at login, rejects that session because it was
+ * not launched for automation.  safaridriver doesn't pass that error along.
+ * It waits until it times out, so every Safari session hangs for as long as
+ * that Safari keeps running.
+ *
+ * Only call this when a Safari node is configured, since it closes a Safari
+ * someone may be using.  Like killStaleSafariAutomation(), this only touches
+ * processes owned by the current user.  Safari instances launched for
+ * automation are left alone, so this is safe to call while sessions run.
+ */
+function killNonAutomationSafari() {
+  const uid = process.getuid().toString();
+  const apps = ['Safari', 'Safari Technology Preview'];
+
+  for (const app of apps) {
+    // Match the app's main executable, with or without arguments, and not its
+    // helper processes.
+    const executable = `${app}.app/Contents/MacOS/${app}`.replace(/\./g, '\\.');
+    let pgrepOutput;
+    try {
+      pgrepOutput = child_process.execFileSync(
+          'pgrep', ['-u', uid, '-l', '-f', `/${executable}( |$)`],
+          {encoding: 'utf8'});
+    } catch (error) {
+      // pgrep exits non-zero when there are no matches, which execFileSync
+      // throws on.  Nothing to clean up.
+      continue;
+    }
+
+    // Each line is a PID and the full command line.
+    for (const line of pgrepOutput.split('\n')) {
+      const match = line.match(/^(\d+) (.*)$/);
+      if (!match || /\s--automation(\s|$)/.test(match[2])) {
+        continue;
+      }
+
+      const pid = Number(match[1]);
+      console.log(`Killing ${app} ${pid}, which was not launched for ` +
+          'automation and would block Safari sessions.');
+      try {
+        process.kill(pid, 'SIGTERM');
+      } catch (error) {
+        // Ignore errors if the process is already dead.
+      }
     }
   }
 }
@@ -778,6 +837,7 @@ async function main() {
   const host = config['host'];
   const nodeConfigs = requiredField(config, configPath, 'nodes');
   const nodeCommands = [];
+  let hasSafariNode = false;
 
   // Process the node configs and build a list of commands to launch.
   for (const nodeConfig of nodeConfigs) {
@@ -812,6 +872,9 @@ async function main() {
     const defs = Object.assign(template.defs || {}, nodeConfig.defs || {});
     const capabilities = requiredField(
         template, templatesPath, 'capabilities', `${templateName}.`);
+    if (capabilities.browserName == 'safari') {
+      hasSafariNode = true;
+    }
 
     // We always start with the "java" command.
     const args = [javaCommand];
@@ -882,6 +945,10 @@ async function main() {
     }, msUntilRestart);
   }
 
+  if (process.platform == 'darwin' && hasSafariNode) {
+    killNonAutomationSafari();
+  }
+
   // Launch the node commands.  If any of them fail, shut down the others.
   const processes = [];
   for (const args of nodeCommands) {
@@ -905,9 +972,14 @@ async function main() {
   }
 
   if (process.platform == 'darwin') {
-    setInterval(
-        () => reapSupersededSafariDrivers(processes),
-        SAFARIDRIVER_REAP_INTERVAL_MS);
+    setInterval(() => {
+      reapSupersededSafariDrivers(processes);
+      // Something may open Safari while the nodes run, such as a person over
+      // VNC, so keep checking, not just at startup.
+      if (hasSafariNode) {
+        killNonAutomationSafari();
+      }
+    }, SAFARIDRIVER_REAP_INTERVAL_MS);
   }
 
   // adb connections drop over time, so keep checking on them.
