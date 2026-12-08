@@ -27,4 +27,8 @@ choco install -y firefox
 # checksums up-to-date.  Therefore we have to use --ignore-checksums.
 choco install -y googlechrome --ignore-checksums
 
+# Opera starts itself at login by default.  Lab machines only need it when
+# Selenium runs it.
+choco install -y opera --params "/NoAutostart"
+
 choco install -y adb

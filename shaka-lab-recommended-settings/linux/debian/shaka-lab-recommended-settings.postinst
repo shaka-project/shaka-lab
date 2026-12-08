@@ -133,5 +133,32 @@ deb [arch=amd64] https://packages.microsoft.com/repos/edge stable main
 EOF
 fi
 
+# Opera also manages its own repo once installed, but it adopts an existing
+# file instead of replacing it, so long as the file is at the path Opera uses
+# and lists only Opera's repo.  So write the same file Opera would, and leave it
+# alone once it exists.  Opera's daily cron job keeps the keyring at this path
+# up to date, which covers future changes to Opera's signing keys.
+if [ ! -e /etc/apt/sources.list.d/opera-stable.sources ]; then
+  # Install the package signing key from Opera.
+  curl -L https://deb.opera.com/archive.key \
+      | gpg --dearmor > /usr/share/keyrings/opera-archive-keyring.gpg
+  # Configure the package repo that Opera comes from.
+  cat <<EOF >/etc/apt/sources.list.d/opera-stable.sources
+Types: deb
+URIs: https://deb.opera.com/opera-stable/
+Suites: stable
+Components: non-free
+Architectures: amd64
+Signed-By: /usr/share/keyrings/opera-archive-keyring.gpg
+EOF
+fi
+
+# Opera's package asks whether to manage its own repo, which would stop the
+# install of shaka-lab-browsers to wait for an answer.  Answer it in advance.
+# Saying yes keeps Opera managing the file written above, and keeps the repo
+# enabled across Ubuntu release upgrades.
+echo "opera-stable opera-stable/add-deb-source boolean true" \
+    | debconf-set-selections
+
 # Update the package list.
 apt update

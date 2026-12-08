@@ -45,7 +45,8 @@ browser packages.
 ## Uninstallation
 
 ```sh
-sudo apt remove -y shaka-lab-browsers firefox google-chrome microsoft-edge
+sudo apt remove -y shaka-lab-browsers firefox google-chrome-stable \
+    microsoft-edge-stable opera-stable
 ```
 
 ## Specific Browsers Installed
@@ -53,3 +54,4 @@ sudo apt remove -y shaka-lab-browsers firefox google-chrome microsoft-edge
  - Firefox
  - Google Chrome
  - Microsoft Edge
+ - Opera

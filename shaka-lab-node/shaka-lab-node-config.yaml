@@ -47,6 +47,8 @@ nodes:
 
   #- template: edge
 
+  #- template: opera
+
   # NOTE: Safari requires macOS.
   #- template: safari
 

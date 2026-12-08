@@ -54,4 +54,5 @@ cask "shaka-lab-browsers" do
   depends_on cask: "firefox"
   depends_on cask: "google-chrome"
   depends_on cask: "microsoft-edge"
+  depends_on cask: "opera"
 end

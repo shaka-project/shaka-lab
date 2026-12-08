@@ -40,4 +40,5 @@ brew autoremove
  - Firefox
  - Google Chrome
  - Microsoft Edge
+ - Opera
  - Safari Tech Preview (latest macOS versions only)
