@@ -24,10 +24,11 @@ On Windows, browsers update themselves independently of any package.
 ## Uninstallation
 
 ```sh
-choco uninstall -y shaka-lab-browsers firefox googlechrome
+choco uninstall -y shaka-lab-browsers firefox googlechrome opera
 ```
 
 ## Specific Browsers Installed
 
  - Firefox
  - Google Chrome
+ - Opera

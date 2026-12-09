@@ -26,7 +26,7 @@ set -e
 #
 # A browser that has updated itself is no longer quarantined, and removing a
 # missing attribute is an error, so check first.
-for app in "Firefox" "Google Chrome" "Microsoft Edge"; do
+for app in "Firefox" "Google Chrome" "Microsoft Edge" "Opera"; do
   if xattr -p com.apple.quarantine "/Applications/$app.app" &>/dev/null; then
     xattr -d com.apple.quarantine "/Applications/$app.app"
   fi

@@ -118,19 +118,21 @@ as_gui_user "$brew" update || brew_failed=true
 # --greedy can replace a newer version that updated itself with the older
 # version Homebrew knows about.
 as_gui_user env SUDO_ASKPASS="$askpass" "$brew" upgrade || brew_failed=true
-# Firefox is the exception.  It only updates itself from inside the running
-# app, and on lab machines it only runs under Selenium, which turns updates
-# off.  So nothing else upgrades it.
-if as_gui_user "$brew" list --cask firefox &>/dev/null; then
-  as_gui_user env SUDO_ASKPASS="$askpass" "$brew" upgrade --cask --greedy \
-      firefox || brew_failed=true
-fi
+# Firefox and Opera are the exceptions.  They only update themselves from
+# inside the running app, and on lab machines they only run under Selenium,
+# which turns updates off.  So nothing else upgrades them.
+for cask in firefox opera; do
+  if as_gui_user "$brew" list --cask "$cask" &>/dev/null; then
+    as_gui_user env SUDO_ASKPASS="$askpass" "$brew" upgrade --cask --greedy \
+        "$cask" || brew_failed=true
+  fi
+done
 # Homebrew quarantines the apps it installs, and a quarantined browser can show
 # a dialog that blocks Selenium until someone answers it.  shaka-lab-browsers
 # only removes quarantine when it's installed, and Homebrew upgrades browsers
 # on their own.  So remove it here.  If that fails, the browser might not
 # start, so treat that like a failed upgrade.
-for app in "Firefox" "Google Chrome" "Microsoft Edge"; do
+for app in "Firefox" "Google Chrome" "Microsoft Edge" "Opera"; do
   if xattr -p com.apple.quarantine "/Applications/$app.app" &>/dev/null; then
     echo "Removing quarantine from $app..."
     xattr -d com.apple.quarantine "/Applications/$app.app" || brew_failed=true

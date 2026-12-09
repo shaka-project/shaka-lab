@@ -21,4 +21,6 @@ choco uninstall -y firefox
 
 choco uninstall -y googlechrome
 
+choco uninstall -y opera
+
 choco uninstall -y adb

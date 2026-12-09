@@ -188,6 +188,8 @@ nodes:
 
   - template: edge
 
+  - template: opera
+
   - template: safari
 
   - template: safari-tp

@@ -42,13 +42,13 @@ shaka-lab-update-os
 
 It runs `brew update` and `brew upgrade`, then installs macOS updates with
 `softwareupdate`.  Apps that update themselves, such as Chrome and Edge, are
-left to do that.  Firefox only updates itself while it's running, and on lab
-machines it only runs under Selenium, which turns updates off, so it's always
-upgraded with Homebrew.  `brew upgrade` shows what it will upgrade, and asks before going
-ahead.  At that question, Ctrl+C, Esc, and Ctrl+D all mean no.  Anywhere
-else, Ctrl+C stops the whole command.
+left to do that.  Firefox and Opera only update themselves while they're
+running, and on lab machines they only run under Selenium, which turns updates
+off, so they're always upgraded with Homebrew.  `brew upgrade` shows what it
+will upgrade, and asks before going ahead.  At that question, Ctrl+C, Esc, and
+Ctrl+D all mean no.  Anywhere else, Ctrl+C stops the whole command.
 
-After the Homebrew upgrades, it takes Firefox, Chrome and Edge out of
+After the Homebrew upgrades, it takes Firefox, Chrome, Edge, and Opera out of
 quarantine, in case Homebrew upgraded any of them.  A quarantined browser can
 show a dialog that blocks tests until someone answers it.
 

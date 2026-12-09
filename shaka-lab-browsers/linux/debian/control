@@ -29,6 +29,6 @@ Pre-Depends: shaka-lab-recommended-settings
 # anything with a nonzero epoch, which Mozilla's packages don't have.  The
 # settings in shaka-lab-recommended-settings let apt install Firefox from
 # Mozilla's repo instead, so this dependency should be satisfiable.
-Depends: adb, firefox (>= 100), firefox (<< 1:0), google-chrome-stable, microsoft-edge-stable, scrcpy
+Depends: adb, firefox (>= 100), firefox (<< 1:0), google-chrome-stable, microsoft-edge-stable, opera-stable, scrcpy
 Description: Shaka Lab Browsers
  A meta-package to install all major browsers for the Shaka Lab

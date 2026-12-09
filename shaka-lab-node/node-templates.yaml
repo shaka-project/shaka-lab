@@ -45,6 +45,21 @@ edge:
   capabilities:
     browserName: msedge
 
+# Selenium finds operadriver in the working directory, where
+# webdriver-installer puts it, the same way it finds chromedriver.
+#
+# NOTE: Clients must set two things in goog:chromeOptions:
+#  - binary: the path to Opera, such as
+#    /Applications/Opera.app/Contents/MacOS/Opera on macOS.  operadriver only
+#    looks for Opera itself when browserName is "chrome" or missing, and the
+#    hub needs browserName "opera" to route requests here.
+#  - w3c: true.  Otherwise, operadriver answers in the legacy protocol, and
+#    reports capabilities that crash this version of Selenium with
+#    "IllegalStateException: size = 2".
+opera:
+  capabilities:
+    browserName: opera
+
 chrome-android:
   defs:
     webdriver.chrome.driver: ./chromedriver-android$exe
