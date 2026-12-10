@@ -370,6 +370,34 @@ if ! grep -q "^\\s*forwardable\\s*=" /etc/krb5.conf; then
   sed -e "/^\\s*\\[libdefaults\\]/a \\\\tforwardable = true" -i /etc/krb5.conf
 fi
 
+# Replace Ubuntu's default SSH host keys with the stronger ones that
+# /etc/ssh/sshd_config.d/shaka-lab-gateway.conf requires.  Keys that already
+# have the right type and size are kept, so this does nothing on upgrades.
+# Ubuntu only creates host keys that are missing, so it won't replace these.
+# Clients that saved the old keys will have to forget them.
+replace_host_key() {
+  local file="$1"
+  local type="$2"
+  local bits="$3"
+  local label="${type^^}"
+
+  if [ -f "$file" ] && [ -f "$file.pub" ] &&
+     ssh-keygen -l -f "$file.pub" | grep -q "^$bits .* ($label)\$"; then
+    echo "SSH host key $file is already $label $bits."
+    return
+  fi
+
+  echo "Creating $label $bits SSH host key $file."
+  rm -f "$file" "$file.pub"
+  ssh-keygen -q -t "$type" -b "$bits" -N '' -f "$file"
+}
+replace_host_key /etc/ssh/ssh_host_ecdsa_key ecdsa 384
+replace_host_key /etc/ssh/ssh_host_rsa_key rsa 4096
+
+# sshd no longer uses the Ed25519 host key.  Delete it, so that it can't be used
+# to impersonate the gateway if it ever leaks.
+rm -f /etc/ssh/ssh_host_ed25519_key /etc/ssh/ssh_host_ed25519_key.pub
+
 # Reload sshd after installing new sshd configs.
 if systemctl cat ssh &>/dev/null; then
   # Since Ubuntu 24.04
