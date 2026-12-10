@@ -138,6 +138,23 @@ As on lab clients, Kerberos tickets on the gateway are forwardable, and SSH
 forwards them to lab hosts (`*.lab.shaka`, `shaka-*`, and `gateway`), so users
 can SSH onward from there without a password.
 
+## SSH cryptography on the gateway
+
+The gateway is the lab's front door, so its SSH server only accepts strong
+cryptography.  The settings are in
+`/etc/ssh/sshd_config.d/shaka-lab-gateway.conf`.
+
+ - Key exchange must be a post-quantum hybrid.  Clients need OpenSSH 8.5 or
+   later, such as the 9.6 client in Ubuntu 24.04.
+ - Host keys are ECDSA P-384 and 4096-bit RSA.  The package replaces Ubuntu's
+   default host keys with these, and deletes the Ed25519 host key.  Clients
+   that saved the old keys will have to forget them with
+   `ssh-keygen -R gateway` (repeated for any other name or IP they used), and
+   should check the new fingerprints, which
+   `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub` shows on the gateway.
+ - User keys must be ECDSA P-384, ECDSA P-521, or RSA with at least 4096 bits.
+   Ed25519 and P-256 keys are refused.  Kerberos logins are not affected.
+
 ## Creating Active Directory users
 
 ```sh
