@@ -46,6 +46,7 @@ rmdir "$destination" 2>/dev/null || true
 # "brew uninstall --zap" removes them.
 rm -rf \
     /etc/newsyslog.d/shaka-lab-node-logrotate.conf \
+    /etc/paths.d/shaka-lab-node \
     /Applications/shaka-lab-node.app \
     /Applications/shaka-lab-node-update-drivers.app \
     "$proxy_plist"
