@@ -19,9 +19,9 @@
 # this will be correct.
 hub: http://127.0.0.1:4444/
 
-# Optional: The local hostname or IP to listen on.
+# Optional: The local hostname or IP the hub should use to reach the nodes.
 # For some systems with multiple IPs, you may need this to get the nodes
-# properly registered.
+# properly registered.  The nodes listen on all interfaces either way.
 #host: 192.168.1.55
 
 # Optional but recommended: Restart the nodes daily to maintain stability and
