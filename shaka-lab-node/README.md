@@ -22,6 +22,24 @@ For details on templates, see [node-templates.md](node-templates.md).
 For details on config files, see [shaka-lab-node-config.md](shaka-lab-node-config.md).
 
 
+## Node.js for every user
+
+On Linux and macOS, the service installs its own Node.js through NVM, and
+puts it on every user's `PATH`, at the end:
+
+ - Linux: `/etc/profile.d/shaka-lab-node.sh` adds
+   `/opt/shaka-lab/nvm/current/bin` for login shells that read
+   `/etc/profile`, such as bash.  Debian's zsh doesn't read it.
+ - macOS: `/etc/paths.d/shaka-lab-node` adds
+   `/opt/shaka-lab-node/nvm/current/bin` for bash and zsh login shells.
+
+`current` points at the default Node.js, and the service updates it when
+Node.js updates.  Until the service first starts, it doesn't exist.  A Node.js
+that a user sets up themselves (with their own NVM, for example) still comes
+first.  Shells already open when the package is installed don't see it until
+the user logs in again.
+
+
 ## Special node setup requirements
 
  - Browser nodes require those browsers to be separately installed.

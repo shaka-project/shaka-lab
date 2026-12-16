@@ -43,7 +43,11 @@ override_dh_auto_install:
 	
 	install -m 755 -d "$(PREFIX)/etc"
 	install -m 644 ../shaka-lab-node-config.yaml "$(PREFIX)/etc/"
-	
+
+	# Put the default Node.js on every user's PATH.
+	install -m 755 -d "$(PREFIX)/etc/profile.d"
+	install -m 644 profile.sh "$(PREFIX)/etc/profile.d/shaka-lab-node.sh"
+
 	# Install the service to /usr/lib, not /etc, so debian does not see it as a
 	# "config file" that survives uninstallation.  Don't symlink it into /etc:
 	# newer systemd no longer searches /lib, so a symlink pointing there looks

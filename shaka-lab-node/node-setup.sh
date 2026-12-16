@@ -191,4 +191,20 @@ function setup_node() {
     echo "Node.js is not installed!" 1>&2
     return 1
   fi
+
+  link_current_node
+}
+
+# Point "current" in NVM_DIR at the default Node.js.  NVM's own paths include
+# the version, so this gives every user's shell a PATH entry that doesn't
+# change when Node.js updates: /etc/profile.d on Linux, /etc/paths.d on macOS.
+function link_current_node() {
+  local default
+  default=$(nvm version default)
+  if [[ ! -d "$NVM_DIR/versions/node/$default" ]]; then
+    warn "No default Node.js to link as current."
+    return
+  fi
+
+  ln -sfn "versions/node/$default" "$NVM_DIR/current"
 }

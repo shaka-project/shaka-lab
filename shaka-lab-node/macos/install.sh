@@ -105,6 +105,14 @@ mkdir -p /var/log/shaka-lab-node
 install -m 644 "$source_root/shaka-lab-node/macos/io.github.shaka-project.shaka-lab-node.local-network-proxy.plist" "$proxy_plist"
 # restart-services.sh, at the end, loads it or reloads it.
 
+# Put the default Node.js on every user's PATH.  path_helper, which
+# /etc/profile and /etc/zprofile run, adds the lines of each file in
+# /etc/paths.d after the system paths.  A user's own ~/.zprofile, ~/.zshrc, and
+# so on run after that, so a Node.js they set up there still comes first.  The
+# services keep "current" pointed at the default Node.js.  See node-setup.sh.
+echo "$nvm_dir/current/bin" > /etc/paths.d/shaka-lab-node
+chmod 644 /etc/paths.d/shaka-lab-node
+
 # Symlink the log rotation config file into its required location.
 ln -sf "$destination/shaka-lab-node-logrotate.conf" /etc/newsyslog.d/
 
