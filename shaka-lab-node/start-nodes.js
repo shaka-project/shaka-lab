@@ -21,6 +21,7 @@
 
 const child_process = require('child_process');
 const fs = require('fs');
+const net = require('net');
 const {setTimeout: sleep} = require('timers/promises');
 
 // Default: linux settings
@@ -800,6 +801,35 @@ function keepAdbDevicesConnected(serials, statuses) {
 }
 
 /**
+ * Find distinct TCP ports that are free on all interfaces.
+ *
+ * The ports are only reserved while this runs, so something else could take
+ * one before the node binds it.  If that happens, the node fails to start and
+ * exits, and the service restarts us with fresh ports.
+ *
+ * @param {number} count
+ * @return {!Promise<!Array<number>>}
+ */
+async function findFreePorts(count) {
+  // Hold every port open until we have them all, so that they are distinct.
+  const servers = [];
+  try {
+    for (let i = 0; i < count; i++) {
+      const server = net.createServer();
+      servers.push(server);
+      await new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, resolve);
+      });
+    }
+    return servers.map((server) => server.address().port);
+  } finally {
+    await Promise.all(servers.map(
+        (server) => new Promise((resolve) => server.close(() => resolve()))));
+  }
+}
+
+/**
  * Read configs and templates, and start Selenium nodes as child processes.
  * This parent process will monitor the child processes, and shut them all down
  * if one fails.  The background service system of the OS will log this and
@@ -839,8 +869,12 @@ async function main() {
   const nodeCommands = [];
   let hasSafariNode = false;
 
+  // With a host configured, we choose each node's port ourselves, so that we
+  // can tell the hub where to find it.  See where the ports are used below.
+  const ports = host ? await findFreePorts(nodeConfigs.length) : [];
+
   // Process the node configs and build a list of commands to launch.
-  for (const nodeConfig of nodeConfigs) {
+  for (const [index, nodeConfig] of nodeConfigs.entries()) {
     const templateName = requiredField(
         nodeConfig, configPath, 'template', 'nodes[].');
     const template = getTemplate(templates, templateName);
@@ -914,11 +948,26 @@ async function main() {
     // The hub to register to.
     args.push('-hub', hub);
 
-    // If a local IP/hostname is specified, tell Selenium to listen on that.
-    // For some systems with multiple interfaces, you may need this config to
-    // get nodes properly registered.
+    // If a local IP/hostname is specified, register the node with the hub at
+    // that address.  For some systems with multiple interfaces, you may need
+    // this config to get nodes properly registered.
+    //
+    // Don't pass it to Selenium as "-host", which would also bind the node to
+    // that address alone.  At startup, Selenium 3 waits for its own port to
+    // come up by connecting to localhost, which can't reach a node bound to
+    // another address.  It retries for 10 seconds and then carries on, but if
+    // an attempt fails with anything other than "connection refused" during
+    // that time, the node dies without ever registering.  On macOS, that
+    // happens with ENOBUFS ("No buffer space available").  So the node listens
+    // on all interfaces, and "-remoteHost" gives the hub this address instead.
+    // That needs the port up front, which is why we choose it ourselves.
     if (host) {
-      args.push('-host', host);
+      const port = ports[index];
+      // An IPv6 literal needs brackets in a URL.
+      const urlHost =
+          host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
+      args.push('-port', String(port));
+      args.push('-remoteHost', `http://${urlHost}:${port}`);
     }
 
     // The capabilities this node will declare to the grid.  May include

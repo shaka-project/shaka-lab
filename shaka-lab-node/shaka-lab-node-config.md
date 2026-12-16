@@ -36,18 +36,21 @@ hub: http://127.0.0.1:4444/
 
 This is a required field.
 
-The second is `host`, which is the local hostname or IP address for the
-Selenium node:
+The second is `host`, which is the local hostname or IP address the hub should
+use to reach the Selenium nodes:
 
 ```yaml
-# Optional: The local hostname or IP to listen on.
+# Optional: The local hostname or IP the hub should use to reach the nodes.
 # For some systems with multiple IPs, you may need this to get the nodes
-# properly registered.
+# properly registered.  The nodes listen on all interfaces either way.
 #host: 192.168.1.55
 ```
 
 This field is optional, but may be necessary for systems with multiple IPs.
 Devices running Docker or using VPNs are very likely to have multiple IPs.
+
+The nodes listen on all interfaces whether or not this is set.  It only changes
+the address they register with the hub.
 
 
 ## Daily Restart
